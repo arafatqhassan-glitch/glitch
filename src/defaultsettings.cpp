@@ -392,6 +392,12 @@ void set_default_settings()
 	settings->setDefault("serverlist_file", "favoriteservers.json");
 
 	// General font settings
+#ifdef __ANDROID__
+	// Prefer the Android system typeface unless the user opts out.
+	settings->setDefault("use_system_font", "true");
+#else
+	settings->setDefault("use_system_font", "false");
+#endif
 	settings->setDefault("font_path", porting::getDataPath("fonts" DIR_DELIM "Arimo-Regular.ttf"));
 	settings->setDefault("font_path_italic", porting::getDataPath("fonts" DIR_DELIM "Arimo-Italic.ttf"));
 	settings->setDefault("font_path_bold", porting::getDataPath("fonts" DIR_DELIM "Arimo-Bold.ttf"));

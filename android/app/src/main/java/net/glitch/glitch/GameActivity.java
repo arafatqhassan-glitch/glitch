@@ -54,6 +54,46 @@ import java.util.Objects;
 @Keep
 @SuppressWarnings("unused")
 public class GameActivity extends SDLActivity {
+	/**
+	 * Android TV remote support. D-pad directions are sent both as arrow keys
+	 * (for menu navigation) and WASD (the default in-game movement bindings).
+	 * The OK/center button is translated to a left mouse click at screen center.
+	 */
+	@Override
+	public boolean dispatchKeyEvent(KeyEvent event) {
+		int keyCode = event.getKeyCode();
+		int movementKey = 0;
+		switch (keyCode) {
+			case KeyEvent.KEYCODE_DPAD_UP: movementKey = KeyEvent.KEYCODE_W; break;
+			case KeyEvent.KEYCODE_DPAD_LEFT: movementKey = KeyEvent.KEYCODE_A; break;
+			case KeyEvent.KEYCODE_DPAD_DOWN: movementKey = KeyEvent.KEYCODE_S; break;
+			case KeyEvent.KEYCODE_DPAD_RIGHT: movementKey = KeyEvent.KEYCODE_D; break;
+			default: break;
+		}
+		if (movementKey != 0) {
+			if (event.getAction() == KeyEvent.ACTION_DOWN) {
+				SDLActivity.onNativeKeyDown(movementKey);
+				SDLActivity.onNativeKeyDown(keyCode);
+			} else if (event.getAction() == KeyEvent.ACTION_UP) {
+				SDLActivity.onNativeKeyUp(movementKey);
+				SDLActivity.onNativeKeyUp(keyCode);
+			}
+			return true;
+		}
+		if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+				keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_BUTTON_A) {
+			if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+				SDLActivity.onNativeMouse(1, 0, getDisplayWidth() / 2.0f,
+						getDisplayHeight() / 2.0f, false);
+			} else if (event.getAction() == KeyEvent.ACTION_UP) {
+				SDLActivity.onNativeMouse(1, 1, getDisplayWidth() / 2.0f,
+						getDisplayHeight() / 2.0f, false);
+			}
+			return true;
+		}
+		return super.dispatchKeyEvent(event);
+	}
+
 	@Override
 	protected String getMainSharedObject() {
 		return getContext().getApplicationInfo().nativeLibraryDir + "/libluanti.so";

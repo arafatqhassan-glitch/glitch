@@ -315,6 +315,23 @@ gui::IGUIFont *FontEngine::initFont(FontSpec spec)
 	else
 		path_setting = setting_prefix + "font_path" + setting_suffix;
 
+#ifdef __ANDROID__
+	if (g_settings->getBool("use_system_font")) {
+		if (spec.mode == FM_Mono) {
+			path_setting = "/system/fonts/DroidSansMono.ttf";
+		} else {
+			static const char *system_font_paths[] = {
+				"/system/fonts/Roboto-Regular.ttf",
+				"/system/fonts/Roboto-Bold.ttf",
+				"/system/fonts/Roboto-Italic.ttf",
+				"/system/fonts/Roboto-BoldItalic.ttf",
+			};
+			unsigned int variant = (spec.bold ? 1 : 0) + (spec.italic ? 2 : 0);
+			path_setting = system_font_paths[variant];
+		}
+	}
+#endif
+
 	std::string fallback_settings[] = {
 		g_settings->get(path_setting),
 		Settings::getLayer(SL_DEFAULTS)->get(path_setting)

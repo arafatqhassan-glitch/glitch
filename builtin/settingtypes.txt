@@ -2156,6 +2156,10 @@ sound_extensions_blacklist (Sound Extensions Blacklist) string
 
 [**Font] [client]
 
+#    Use the Android device's built-in typeface instead of Luanti's bundled font.
+#    This option is available on Android only.
+use_system_font (use system font) bool false
+
 font_bold (Font bold by default) bool false
 
 font_italic (Font italic by default) bool false
