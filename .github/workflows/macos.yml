@@ -34,6 +34,7 @@ on:
 jobs:
   build-older-macos:
     strategy:
+      fail-fast: false
       matrix:
         osver: [11.3]
         xcodever: [16.2]
@@ -92,19 +93,19 @@ jobs:
         run: |
           mkdir -p "${HOME}/Library/Application Support/minetest/games/"
           ln -s "${PWD}/games/devtest" "${HOME}/Library/Application Support/minetest/games/"
-          ./build/macos/luanti.app/Contents/MacOS/luanti --run-unittests
+          ./build/macos/glitch.app/Contents/MacOS/luanti --run-unittests
 
       - name: Test XCode build
         if: ${{matrix.xcode == 'yes'}}
         run: |
-          ./build_xcode/build/${build_type}/luanti.app/Contents/MacOS/luanti --run-unittests
-          ./build_xcode/luanti.xcarchive/Products/Applications/luanti.app/Contents/MacOS/luanti --run-unittests
+          ./build_xcode/build/${build_type}/glitch.app/Contents/MacOS/luanti --run-unittests
+          ./build_xcode/glitch.xcarchive/Products/Applications/glitch.app/Contents/MacOS/luanti --run-unittests
 
       - name: Diff Resources
         if: ${{matrix.xcode == 'yes'}}
         run: |
-          diff -rd ./build/macos/luanti.app/Contents/Resources ./build_xcode/build/${build_type}/luanti.app/Contents/Resources || exit 1
-          diff -rd ./build/macos/luanti.app/Contents/Resources ./build_xcode/luanti.xcarchive/Products/Applications/luanti.app/Contents/Resources || exit 1
+          diff -rd ./build/macos/glitch.app/Contents/Resources ./build_xcode/build/${build_type}/glitch.app/Contents/Resources || exit 1
+          diff -rd ./build/macos/glitch.app/Contents/Resources ./build_xcode/glitch.xcarchive/Products/Applications/glitch.app/Contents/Resources || exit 1
       # Zipping the built .app preserves permissions on the contained files,
       #   which the GitHub artifact pipeline would otherwise strip away.
       - name: CPack

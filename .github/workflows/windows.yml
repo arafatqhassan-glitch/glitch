@@ -64,7 +64,7 @@ jobs:
         run: |
           dest=$(mktemp -d)
           unzip -q -d "$dest" artifact/*.zip
-          cd "$dest"/luanti-*-win*
+          cd "$dest"/glitch-*-win*
           wine bin/luanti.exe --version
 
       - name: Build for NSIS
@@ -73,7 +73,7 @@ jobs:
            ./util/buildbot/buildwin${{ matrix.config.bits }}.sh B -DRUN_IN_PLACE=0
            dest=$(mktemp -d)
            unzip -q -d "$dest" B/build/*.zip
-           cd "$dest"/luanti-*-nsis
+           cd "$dest"/glitch-*-nsis
            makensis -WX -V3 sfx-launcher.nsi
            cp -v "$dest"/*.exe $GITHUB_WORKSPACE/artifact/
         if: ${{ matrix.config.nsis }}
@@ -92,8 +92,8 @@ jobs:
         if: ${{ matrix.config.nsis }}
 
   msvc:
-    name: VS 2026 ${{ matrix.config.arch }}
-    runs-on: windows-2025-vs2026
+    name: VS 2022 ${{ matrix.config.arch }}
+    runs-on: windows-2022
     env:
       VCPKG_DEFAULT_TRIPLET: ${{matrix.config.vcpkg_triplet}}
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg_cache
@@ -104,12 +104,12 @@ jobs:
         config:
           - {
               arch: x86,
-              generator: "-G'Visual Studio 18 2026' -A Win32",
+              generator: "-G'Visual Studio 17 2022' -A Win32",
               vcpkg_triplet: x86-windows
             }
           - {
               arch: x64,
-              generator: "-G'Visual Studio 18 2026' -A x64",
+              generator: "-G'Visual Studio 17 2022' -A x64",
               vcpkg_triplet: x64-windows
             }
 
