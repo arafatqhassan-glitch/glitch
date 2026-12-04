@@ -1,148 +1,102 @@
+# Glitch
+
 <div align="center">
-    <img src="textures/base/pack/logo.png" width="32%">
-    <h1>Luanti (formerly Minetest)</h1>
-    <a href="https://github.com/luanti-org/luanti/actions?query=event%3Apush"><img src="https://github.com/luanti-org/luanti/workflows/linux/badge.svg" alt="Build status"></a>
-    <a href="https://hosted.weblate.org/engage/minetest/?utm_source=widget"><img src="https://hosted.weblate.org/widgets/minetest/-/svg-badge.svg" alt="Translation status"></a>
-    <a href="https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html"><img src="https://img.shields.io/badge/license-LGPLv2.1%2B-blue.svg" alt="License"></a>
+  <img src="textures/base/pack/logo.png" width="32%" alt="Glitch logo">
+  <h1>Glitch</h1>
+  <p><strong>Glitch is an open-source voxel game client built on the Luanti engine.</strong></p>
+  <a href="https://github.com/arafatqhassan-glitch/glitch/actions"><img src="https://github.com/arafatqhassan-glitch/glitch/actions/workflows/android.yml/badge.svg" alt="Android workflow status"></a>
+  <a href="https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html"><img src="https://img.shields.io/badge/license-LGPL--2.1--or--later-blue.svg" alt="License: LGPL-2.1-or-later"></a>
 </div>
-<br>
 
-Luanti is a free open-source voxel game engine with easy modding and game creation.
+Glitch is a customizable, open-source voxel game client focused on bringing a polished experience to Android while retaining the flexibility, modding support, and cross-platform foundations of its engine.
 
-Copyright (C) 2010-2026 Perttu Ahola <celeron55@gmail.com>
-and contributors (see source file comments and the version control log)
+**Project status:** 1.0.0-alpha — early development. Features and interfaces may change, and builds may contain bugs.
 
-Table of Contents
-------------------
+## Project goals
 
-1. [Further Documentation](#further-documentation)
-2. [Default Controls](#default-controls)
-3. [Paths](#paths)
-4. [Configuration File](#configuration-file)
-5. [Command-line Options](#command-line-options)
-6. [Compiling](#compiling)
-7. [Docker](#docker)
-8. [Version Scheme](#version-scheme)
+- Give the client its own Glitch identity and Android application package.
+- Improve the mobile interface and touch experience.
+- Make performance and usability improvements without removing established engine functionality.
+- Support the existing voxel-game, world, server, and mod ecosystem.
+- Add optional client features while keeping familiar engine behavior available.
 
+## Planned client features
 
-Further documentation
-----------------------
-- Website: https://www.luanti.org/
-- Luanti Documentation: https://docs.luanti.org/
-- Forum: https://forum.luanti.org/
-- GitHub: https://github.com/luanti-org/luanti/
+The following are development goals, not claims that every feature is already implemented:
+
+- Android system-font option in Advanced settings.
+- Modernized menus and settings.
+- Customizable touch controls and HUD.
+- Performance and graphics profiles for different devices.
+- Improved resource-pack and mod management.
+- Additional accessibility and Android integration options.
+
+## Getting started
+
+Glitch is an engine/client project rather than a standalone game. You can use compatible games and content supported by the underlying engine.
+
+For Android, install a Glitch APK produced by a successful build workflow. Only install builds from sources you trust; alpha builds are intended for testing.
+
+## Controls
+
+Controls can be configured in the in-game settings. On desktop, the default keyboard and mouse controls include:
+
+| Input | Action |
+|---|---|
+| W, A, S, D | Move |
+| Mouse | Look around |
+| Space | Jump / move up |
+| Shift | Sneak / move down |
+| Left mouse button | Dig / punch / use |
+| Right mouse button | Place / use |
+| I | Inventory |
+| T | Chat |
+| / | Command |
+| Esc | Pause menu / exit |
+| 0–9 | Select hotbar item |
+| Mouse wheel | Select item |
+
+Games and user settings may change these bindings.
+
+## Data and configuration
+
+Glitch retains the engine's established data layout. Exact locations vary by platform and build type:
+
+- **Binaries:** compiled application files.
+- **Shared data:** read-only game and engine assets.
+- **User data:** worlds, configuration, mods, and other user-created content.
+
+Worlds are normally stored in the user data directory under `worlds/`. The configuration file is commonly named `minetest.conf` for compatibility with the underlying engine; this filename does not change the Glitch application identity.
+
+## Building from source
+
+Glitch uses the existing CMake-based engine build system, with Android build configuration under `android/`.
+
+Start with the project documentation:
+
+- [Build instructions](doc/compiling/README.md)
+- [GNU/Linux build instructions](doc/compiling/linux.md)
+- [Windows build instructions](doc/compiling/windows.md)
+- [macOS build instructions](doc/compiling/macos.md)
 - [Developer documentation](doc/developing/)
-- [doc/](doc/) directory of source distribution
 
-Default controls
-----------------
-All controls are re-bindable using settings.
-Some can be changed in the key config dialog in the settings tab.
+Build requirements and steps can vary by platform. Check the relevant guide and the Android workflow configuration before building.
 
-| Button                        | Action                                                         |
-|-------------------------------|----------------------------------------------------------------|
-| Move mouse                    | Look around                                                    |
-| W, A, S, D                    | Move                                                           |
-| Space                         | Jump/move up                                                   |
-| Shift                         | Sneak/move down                                                |
-| Q                             | Drop itemstack                                                 |
-| Shift + Q                     | Drop single item                                               |
-| Left mouse button             | Dig/punch/use                                                  |
-| Right mouse button            | Place/use                                                      |
-| Shift + right mouse button    | Build (without using)                                          |
-| I                             | Inventory menu                                                 |
-| Mouse wheel                   | Select item                                                    |
-| 0-9                           | Select item                                                    |
-| Z                             | Zoom (needs zoom privilege)                                    |
-| T                             | Chat                                                           |
-| /                             | Command                                                        |
-| Esc                           | Pause menu/abort/exit (pauses only singleplayer game)          |
-| +                             | Increase view range                                            |
-| -                             | Decrease view range                                            |
-| K                             | Enable/disable fly mode (needs fly privilege)                  |
-| J                             | Enable/disable fast mode (needs fast privilege)                |
-| H                             | Enable/disable noclip mode (needs noclip privilege)            |
-| E                             | Aux1 (Move fast in fast mode. Games may add special features)  |
-| C                             | Cycle through camera modes                                     |
-| V                             | Cycle through minimap modes                                    |
-| Shift + V                     | Change minimap orientation                                     |
-| F1                            | Hide/show HUD                                                  |
-| F2                            | Hide/show chat                                                 |
-| F3                            | Disable/enable fog                                             |
-| F4                            | Disable/enable camera update (Mapblocks are not updated anymore when disabled, disabled in release builds)  |
-| F5                            | Cycle through debug information screens                        |
-| F6                            | Cycle through profiler info screens                            |
-| F10                           | Show/hide console                                              |
-| F12                           | Take screenshot                                                |
+## Project and issue tracking
 
-Paths
------
-Locations:
+- **Glitch source code:** https://github.com/arafatqhassan-glitch/glitch
+- **Glitch build workflows:** https://github.com/arafatqhassan-glitch/glitch/actions
+- **Upstream engine project:** https://github.com/luanti-org/luanti
+- **Engine documentation:** https://docs.luanti.org/
 
-* `bin`   - Compiled binaries
-* `share` - Distributed read-only data
-* `user`  - User-created modifiable data
+## Version
 
-Where each location is on each platform:
+Current project version: **1.0.0-alpha**.
 
-* Windows .zip / RUN_IN_PLACE source:
-    * `bin`   = `bin`
-    * `share` = `.`
-    * `user`  = `.`
-* Windows installed:
-    * `bin`   = `C:\Program Files\Minetest\bin (Depends on the install location)`
-    * `share` = `C:\Program Files\Minetest (Depends on the install location)`
-    * `user`  = `%APPDATA%\Minetest` or `%MINETEST_USER_PATH%`
-* Linux installed:
-    * `bin`   = `/usr/bin`
-    * `share` = `/usr/share/minetest`
-    * `user`  = `~/.minetest` or `$MINETEST_USER_PATH`
-* macOS:
-    * `bin`   = `Contents/MacOS`
-    * `share` = `Contents/Resources`
-    * `user`  = `Contents/User` or `~/Library/Application Support/minetest` or `$MINETEST_USER_PATH`
+Glitch follows a `major.minor.patch` version format, with a prerelease label such as `alpha` or `beta` where applicable.
 
-Worlds can be found as separate folders in: `user/worlds/`
+## Credits and license
 
-Configuration file
-------------------
-- Default location:
-    `user/minetest.conf`
-- This file is created by closing Luanti for the first time.
-- A specific file can be specified on the command line:
-    `--config <path-to-file>`
-- A run-in-place build will look for the configuration file in
-    `location_of_exe/../minetest.conf` and also `location_of_exe/../../minetest.conf`
+Glitch is based on the Luanti open-source voxel engine. The original engine and contributions from its authors and contributors remain acknowledged; see source-file headers and the upstream version history for detailed attribution.
 
-Command-line options
---------------------
-- Use `--help`
-
-Compiling
----------
-
-- [Compiling - common information](doc/compiling/README.md)
-- [Compiling on GNU/Linux](doc/compiling/linux.md)
-- [Compiling on Windows](doc/compiling/windows.md)
-- [Compiling on MacOS](doc/compiling/macos.md)
-
-Docker
-------
-
-- [Developing minetestserver with Docker](doc/developing/docker.md)
-- [Running a server with Docker](doc/docker_server.md)
-
-Version scheme
---------------
-We use `major.minor.patch` since 5.0.0-dev. Prior to that we used `0.major.minor`.
-
-- Major is incremented when the release contains breaking changes, all other
-numbers are set to 0.
-- Minor is incremented when the release contains new non-breaking features,
-patch is set to 0.
-- Patch is incremented when the release only contains bugfixes and very
-minor/trivial features considered necessary.
-
-Since 5.0.0-dev and 0.4.17-dev, the dev notation refers to the next release,
-i.e.: 5.0.0-dev is the development version leading to 5.0.0.
-Prior to that we used `previous_version-dev`.
+This project retains the applicable **GNU Lesser General Public License, version 2.1 or later (LGPL-2.1-or-later)** terms. See [LICENSE](LICENSE) and the individual source-file notices for details.
