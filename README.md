@@ -66,7 +66,7 @@ Glitch retains the engine's established data layout. Exact locations vary by pla
 - **Shared data:** read-only game and engine assets.
 - **User data:** worlds, configuration, mods, and other user-created content.
 
-Worlds are normally stored in the user data directory under `worlds/`. The configuration file is commonly named `minetest.conf` for compatibility with the underlying engine; this filename does not change the Glitch application identity.
+Worlds are normally stored in the user data directory under `worlds/`. The configuration file is commonly named `glitch.conf` for compatibility with the underlying engine; this filename does not change the Glitch application identity.
 
 ## Building from source
 

@@ -40,7 +40,7 @@ FROM dev AS builder
 COPY .git /usr/src/luanti/.git
 COPY CMakeLists.txt /usr/src/luanti/CMakeLists.txt
 COPY README.md /usr/src/luanti/README.md
-COPY minetest.conf.example /usr/src/luanti/minetest.conf.example
+COPY glitch.conf.example /usr/src/luanti/glitch.conf.example
 COPY builtin /usr/src/luanti/builtin
 COPY cmake /usr/src/luanti/cmake
 COPY doc /usr/src/luanti/doc
@@ -75,13 +75,13 @@ WORKDIR /var/lib/minetest
 
 COPY --from=builder /usr/local/share/glitch /usr/local/share/glitch
 COPY --from=builder /usr/local/bin/luantiserver /usr/local/bin/luantiserver
-COPY --from=builder /usr/local/share/doc/glitch/minetest.conf.example /etc/minetest/minetest.conf
+COPY --from=builder /usr/local/share/doc/glitch/glitch.conf.example /etc/glitch/glitch.conf
 COPY --from=builder /usr/local/lib/libspatialindex* /usr/local/lib/
 COPY --from=builder /usr/local/lib/libluajit* /usr/local/lib/
 USER minetest:minetest
 
 EXPOSE 30000/udp 30000/tcp
-VOLUME /var/lib/minetest/ /etc/minetest/
+VOLUME /var/lib/minetest/ /etc/glitch/
 
 ENTRYPOINT ["/usr/local/bin/luantiserver"]
-CMD ["--config", "/etc/minetest/minetest.conf"]
+CMD ["--config", "/etc/glitch/glitch.conf"]

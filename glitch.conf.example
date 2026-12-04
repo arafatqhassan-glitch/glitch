@@ -1,13 +1,13 @@
-#    This file contains a list of all available settings and their default value for minetest.conf
+#    This file contains a list of all available settings and their default value for glitch.conf
 
 #    By default, all the settings are commented and not functional.
 #    Uncomment settings by removing the preceding #.
 
-#    minetest.conf is read by default from:
-#    ../minetest.conf
-#    ../../minetest.conf
+#    glitch.conf is read by default from:
+#    ../glitch.conf
+#    ../../glitch.conf
 #    Any other path can be chosen by passing the path as a parameter
-#    to the program, eg. "luanti.exe --config ../minetest.conf.example".
+#    to the program, eg. "luanti.exe --config ../glitch.conf.example".
 
 #    Further documentation:
 #    https://docs.luanti.org/
