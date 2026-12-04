@@ -16,6 +16,7 @@
 #include <cmath>
 #include <cstring>
 #include <unordered_set>
+#include <vector>
 
 /** reference to access font engine, has to be initialized by main */
 FontEngine *g_fontengine = nullptr;
@@ -315,37 +316,34 @@ gui::IGUIFont *FontEngine::initFont(FontSpec spec)
 	else
 		path_setting = setting_prefix + "font_path" + setting_suffix;
 
+	// Try Android's system typeface first, then fall back to configured
+	// bundled fonts. Paths are filenames, not Settings keys.
+	std::vector<std::string> font_paths;
 #ifdef __ANDROID__
 	if (g_settings->getBool("use_system_font")) {
 		if (spec.mode == FM_Mono) {
-			path_setting = "/system/fonts/DroidSansMono.ttf";
+			font_paths.emplace_back("/system/fonts/DroidSansMono.ttf");
+			font_paths.emplace_back("/system/fonts/RobotoMono-Regular.ttf");
 		} else {
-			static const char *system_font_paths[] = {
-				"/system/fonts/Roboto-Regular.ttf",
-				"/system/fonts/Roboto-Bold.ttf",
-				"/system/fonts/Roboto-Italic.ttf",
-				"/system/fonts/Roboto-BoldItalic.ttf",
-			};
-			unsigned int variant = (spec.bold ? 1 : 0) + (spec.italic ? 2 : 0);
-			path_setting = system_font_paths[variant];
+			font_paths.emplace_back("/system/fonts/Roboto-Regular.ttf");
 		}
 	}
 #endif
+	font_paths.emplace_back(g_settings->get(path_setting));
+	font_paths.emplace_back(Settings::getLayer(SL_DEFAULTS)->get(path_setting));
 
-	std::string fallback_settings[] = {
-		g_settings->get(path_setting),
-		Settings::getLayer(SL_DEFAULTS)->get(path_setting)
-	};
-	for (const std::string &font_path : fallback_settings) {
+	for (const std::string &font_path : font_paths) {
+		if (font_path.empty())
+			continue;
 		infostream << "Creating new font: " << font_path.c_str()
 				<< " " << size << "pt" << std::endl;
 
 		if (auto *face = getOrLoadFace(font_path)) {
-			return createFont(face);
+			if (auto *font = createFont(face))
+				return font;
 		}
-
-		errorstream << "FontEngine: Cannot load '" << font_path <<
-			"'. Trying to fall back to another path." << std::endl;
+		errorstream << "FontEngine: Cannot load '" << font_path
+			<< "'. Trying to fall back to another path." << std::endl;
 	}
 	return nullptr;
 }
