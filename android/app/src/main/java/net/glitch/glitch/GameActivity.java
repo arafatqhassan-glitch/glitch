@@ -261,6 +261,16 @@ public class GameActivity extends SDLActivity {
 		return Utils.getUserDataDirectory(this).getAbsolutePath();
 	}
 
+	/** Path to the installed Python scripts directory (built-in scripts and user_scripts). */
+	public String getPythonScriptsPath() {
+		return Utils.getPythonScriptsDirectory(this).getAbsolutePath();
+	}
+
+	/** Path where users can add their own .py scripts. */
+	public String getPythonUserScriptsPath() {
+		return Utils.getPythonUserScriptsDirectory(this).getAbsolutePath();
+	}
+
 	public String getCachePath() {
 		return Utils.getCacheDirectory(this).getAbsolutePath();
 	}

@@ -92,6 +92,9 @@ public class MainActivity extends AppCompatActivity {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_main);
 
+		// Prepare the user-editable Python scripts directory on first launch.
+		Utils.getPythonUserScriptsDirectory(this);
+
 		IntentFilter filter = new IntentFilter(ACTION_UPDATE);
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			registerReceiver(myReceiver, filter, RECEIVER_NOT_EXPORTED);
