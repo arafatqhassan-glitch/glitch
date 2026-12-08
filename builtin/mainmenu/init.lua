@@ -24,6 +24,8 @@ dofile(menupath .. DIR_DELIM .. "async.lua")
 dofile(menupath .. DIR_DELIM .. "common.lua")
 dofile(menupath .. DIR_DELIM .. "serverlistmgr.lua")
 dofile(menupath .. DIR_DELIM .. "game_theme.lua")
+glitch_profiles = dofile(menupath .. DIR_DELIM .. "glitch-profiles.lua")
+glitch_profiles_auth = dofile(menupath .. DIR_DELIM .. "glitch-profiles-auth.lua")
 dofile(menupath .. DIR_DELIM .. "content" .. DIR_DELIM .. "init.lua")
 
 dofile(menupath .. DIR_DELIM .. "dlg_config_world.lua")

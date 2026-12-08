@@ -24,19 +24,22 @@ public class Utils {
 			context.getExternalFilesDir(null),
 			"Cannot get external file directory"
 		);
-		return createDirs(extDir, "Minetest");
+		File userDir = createDirs(extDir, "Minetest");
+		deleteRecursively(new File(userDir, "python"));
+		File oldConfig = new File(userDir, "minetest.conf");
+		File newConfig = new File(userDir, "glitch.conf");
+		if (oldConfig.isFile() && !newConfig.exists() && !oldConfig.renameTo(newConfig))
+			Log.e("Utils", "Could not migrate minetest.conf to glitch.conf");
+		return userDir;
 	}
 
-	/** Returns the Python scripts root inside the app-specific user data directory. */
-	@NonNull
-	public static File getPythonScriptsDirectory(@NonNull Context context) {
-		return createDirs(getUserDataDirectory(context), "python/scripts");
-	}
-
-	/** Returns the folder where users place their own Python scripts. */
-	@NonNull
-	public static File getPythonUserScriptsDirectory(@NonNull Context context) {
-		return createDirs(getPythonScriptsDirectory(context), "user_scripts");
+	private static void deleteRecursively(@NonNull File file) {
+		if (file.isDirectory()) {
+			File[] children = file.listFiles();
+			if (children != null) for (File child : children) deleteRecursively(child);
+		}
+		if (file.exists() && !file.delete())
+			Log.w("Utils", "Could not remove obsolete path " + file.getAbsolutePath());
 	}
 
 	@NonNull
