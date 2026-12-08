@@ -84,12 +84,32 @@ local function get_formspec(self)
 	local formspec = (prepend or "")
 	if self.name == "maintab" then
 		formspec = formspec ..
-				"style_type[button;bgcolor=#263B5B;bordercolor=#6688B8;textcolor=#F4F7FF]" ..
-				"style[maintab;bgcolor=#263B5B;bordercolor=#6688B8;textcolor=#F4F7FF]"
+				"style_type[button;bgcolor=#14283D;bordercolor=#236D83;textcolor=#DDFBFF]" ..
+				"style_type[button:hovered;bgcolor=#1B4056;bordercolor=#42D9E8;textcolor=#FFFFFF]"
 	end
-	formspec = formspec .. ("bgcolor[;neither]container[0,%f]box[0,0;%f,%f;#101B30D9]"):format(
+	formspec = formspec .. ("bgcolor[#070D18;neither]container[0,%f]box[0,0;%f,%f;#0B1424FF]"):format(
 			TABHEADER_H, orig_tsize.width, orig_tsize.height)
-	formspec = formspec .. self:tab_header(tab_header_size) .. content
+	if self.name == "maintab" then
+		formspec = formspec ..
+				"box[0,0;3.05," .. orig_tsize.height .. ";#0E1B2DFF]" ..
+				"box[0,0;0.055," .. orig_tsize.height .. ";#20D9E8]" ..
+				"hypertext[0.28,0.22;2.5,0.8;glitch_brand;<style color=#E9FCFF size=22><b>GLITCH</b></style>]" ..
+				"label[0.34,1.12;PLAY]" ..
+				"style[glitch_nav_local_game;bgcolor=#123A50;bordercolor=#35D8E8;textcolor=#E9FDFF]" ..
+				"style[glitch_nav_play_online;bgcolor=#14283D;bordercolor=#236D83;textcolor=#DDFBFF]" ..
+				"style[glitch_nav_content;bgcolor=#14283D;bordercolor=#236D83;textcolor=#DDFBFF]" ..
+				"style[glitch_nav_about;bgcolor=#14283D;bordercolor=#236D83;textcolor=#DDFBFF]" ..
+				"button[0.25,1.42;2.55,0.72;glitch_nav_local_game;START]" ..
+				"button[0.25,2.28;2.55,0.72;glitch_nav_play_online;SERVERS]" ..
+				"button[0.25,3.14;2.55,0.72;glitch_nav_content;CONTENTDB]" ..
+				"button[0.25,4.00;2.55,0.72;glitch_nav_about;ABOUT]" ..
+				"box[0.25,5.15;2.55,0.02;#245267]" ..
+				"label[0.34,5.42;CLIENT STATUS]" ..
+				"hypertext[0.34,5.82;2.45,0.9;glitch_status;<style color=#61E7D4>READY</style><br/><style color=#91AFC4 size=12>Local interface active</style>]" ..
+				"container[3.15,0]" .. content .. "container_end[]"
+	else
+		formspec = formspec .. self:tab_header(tab_header_size) .. content
+	end
 
 	if self.end_button then
 		formspec = formspec ..
@@ -114,6 +134,15 @@ local function handle_buttons(self,fields)
 
 	if self.hidden then
 		return false
+	end
+
+	if self.name == "maintab" then
+		for i, tab in ipairs(self.tablist) do
+			if fields["glitch_nav_" .. tab.name] then
+				switch_to_tab(self, i)
+				return true
+			end
+		end
 	end
 
 	if self:handle_tab_buttons(fields) then

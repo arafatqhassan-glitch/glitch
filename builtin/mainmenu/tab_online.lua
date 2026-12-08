@@ -146,7 +146,9 @@ local function get_formspec(tabview, name, tabdata)
 		retval = retval .. "button[0.25,6;2.5,0.75;btn_mp_register;" .. fgettext("Register") .. "]"
 	end
 	-- TRANSLATORS: Login to server
-	retval = retval .. "button[3,6;2.5,0.75;btn_mp_login;" .. fgettext("Login") .. "]"
+	retval = retval .. "style[btn_mp_login;bgcolor=#00C7D8;bordercolor=#8AFFFF;textcolor=#04131D]" ..
+		"style[btn_mp_register;bgcolor=#123A50;bordercolor=#35D8E8;textcolor=#E9FDFF]" ..
+		"button[3,6;2.5,0.75;btn_mp_login;" .. fgettext("Connect") .. "]"
 
 	local selected_server = find_selected_server()
 

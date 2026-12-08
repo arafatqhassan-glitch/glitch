@@ -111,6 +111,7 @@ local function get_formspec(tabview, name, tabdata)
 		pkgmgr.render_packagelist(packages, use_technical_names, update_icons),
 		";", tabdata.selected_pkg, "]",
 
+		"style[btn_contentdb;bgcolor=#00BFCB;bordercolor=#79F5F2;textcolor=#04131D]" ..
 		"button[0.4,5.8;6.3,0.9;btn_contentdb;", contentdb_label, "]"
 	}
 

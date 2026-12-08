@@ -164,7 +164,7 @@ local function get_formspec(tabview, name, tabdata)
 			"box[0.25,", panel_y, ";", W - 0.5, ",", panel_h, ";#14233BCC]",
 			"box[0.25,", panel_y, ";", W - 0.5, ",0.06;#5B9BE8]",
 			"hypertext[0.75,0.7;", W - 1.5, ",", button_y - 0.7, ";ht;", core.formspec_escape(hypertext), "]",
-			"style[game_open_cdb;bgcolor=#397BC5;bordercolor=#9CCBFF;textcolor=#FFFFFF]",
+			"style[game_open_cdb;bgcolor=#00AFC4;bordercolor=#6AF4FF;textcolor=#04131D]",
 			"button[5.25,", button_y, ";5,1.15;game_open_cdb;", fgettext("Browse Games"), "]"})
 	end
 
@@ -217,6 +217,10 @@ local function get_formspec(tabview, name, tabdata)
 				"button[3.325,0;3.225,0.8;world_configure;".. fgettext("Select Mods") .. "]"
 	end
 	retval = retval ..
+			"style[play;bgcolor=#00C7D8;bordercolor=#8AFFFF;textcolor=#04131D]" ..
+			"style[world_create;bgcolor=#123A50;bordercolor=#35D8E8;textcolor=#E9FDFF]" ..
+			"style[world_delete;bgcolor=#172A40;bordercolor=#31566F;textcolor=#DDFBFF]" ..
+			"style[world_configure;bgcolor=#172A40;bordercolor=#31566F;textcolor=#DDFBFF]" ..
 			"button[6.65,0;3.225,0.8;world_create;".. fgettext("New") .. "]" ..
 			"container_end[]" ..
 			"container[0.375,0.375]" ..
