@@ -82,7 +82,12 @@ local function get_formspec(self)
 	end
 
 	local formspec = (prepend or "")
-	formspec = formspec .. ("bgcolor[;neither]container[0,%f]box[0,0;%f,%f;#0000008C]"):format(
+	if self.name == "maintab" then
+		formspec = formspec ..
+				"style_type[button;bgcolor=#263B5B;bordercolor=#6688B8;textcolor=#F4F7FF]" ..
+				"style[maintab;bgcolor=#263B5B;bordercolor=#6688B8;textcolor=#F4F7FF]"
+	end
+	formspec = formspec .. ("bgcolor[;neither]container[0,%f]box[0,0;%f,%f;#101B30D9]"):format(
 			TABHEADER_H, orig_tsize.width, orig_tsize.height)
 	formspec = formspec .. self:tab_header(tab_header_size) .. content
 

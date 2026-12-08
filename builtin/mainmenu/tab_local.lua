@@ -152,15 +152,20 @@ local function get_formspec(tabview, name, tabdata)
 		local W = tabview.width
 		local H = tabview.height
 
-		local hypertext = "<global valign=middle halign=center size=18>" ..
-				fgettext_ne("Glitch is a game platform that lets you play many different games.") .. "\n" ..
-				fgettext_ne("Glitch does not come with a game installed by default.") .. " " ..
-				fgettext_ne("Install a game before you can create a world.")
+		local hypertext = "<global valign=middle halign=center size=18 color=#F1F5FF>" ..
+				"<b><style color=#FFFFFF size=22>GLITCH</style></b>\n" ..
+				fgettext_ne("A game platform for discovering and playing worlds.") .. "\n\n" ..
+				fgettext_ne("No game is installed yet. Browse the game library to get started.")
 
-		local button_y = H * 2/3 - 0.6
+		local panel_y = 0.45
+		local panel_h = H - 1.0
+		local button_y = H * 2/3 - 0.35
 		return table.concat({
-			"hypertext[0.375,0;", W - 2*0.375, ",", button_y, ";ht;", core.formspec_escape(hypertext), "]",
-			"button[5.25,", button_y, ";5,1.2;game_open_cdb;", fgettext("Install a game"), "]"})
+			"box[0.25,", panel_y, ";", W - 0.5, ",", panel_h, ";#14233BCC]",
+			"box[0.25,", panel_y, ";", W - 0.5, ",0.06;#5B9BE8]",
+			"hypertext[0.75,0.7;", W - 1.5, ",", button_y - 0.7, ";ht;", core.formspec_escape(hypertext), "]",
+			"style[game_open_cdb;bgcolor=#397BC5;bordercolor=#9CCBFF;textcolor=#FFFFFF]",
+			"button[5.25,", button_y, ";5,1.15;game_open_cdb;", fgettext("Browse Games"), "]"})
 	end
 
 	local retval = ""
