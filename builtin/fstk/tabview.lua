@@ -87,8 +87,9 @@ local function get_formspec(self)
 				"style_type[button;bgcolor=#14283D;bordercolor=#236D83;textcolor=#DDFBFF]" ..
 				"style_type[button:hovered;bgcolor=#1B4056;bordercolor=#42D9E8;textcolor=#FFFFFF]"
 	end
-	formspec = formspec .. ("bgcolor[#070D18;neither]container[0,%f]box[0,0;%f,%f;#0B1424FF]"):format(
-			TABHEADER_H, orig_tsize.width, orig_tsize.height)
+	formspec = formspec .. (("bgcolor[#070D18;neither]container[0,%f]" ..
+			"box[0,0;%f,%f;#0B1424FF]"):format(
+			TABHEADER_H, orig_tsize.width, orig_tsize.height))
 	if self.name == "maintab" then
 		formspec = formspec ..
 				"box[0,0;3.05," .. orig_tsize.height .. ";#0E1B2DFF]" ..
@@ -130,6 +131,8 @@ local function get_formspec(self)
 end
 
 --------------------------------------------------------------------------------
+local switch_to_tab
+
 local function handle_buttons(self,fields)
 
 	if self.hidden then
@@ -208,7 +211,7 @@ local function tab_header(self, size)
 end
 
 --------------------------------------------------------------------------------
-local function switch_to_tab(self, index)
+switch_to_tab = function(self, index)
 	--first call on_change for tab to leave
 	if self.tablist[self.last_tab_index].on_change ~= nil then
 		self.tablist[self.last_tab_index].on_change("LEAVE",

@@ -79,7 +79,7 @@ jobs:
           cd build
           export DEPS_DIR=/Users/Shared/macos${osver}_${arch}_deps
           export USE_XCODE=no
-          ../util/ci/build_macos.sh
+          bash -e ../util/ci/build_macos.sh
 
       - name: Build and Archive with Xcode
         if: ${{matrix.xcode == 'yes'}}
@@ -88,7 +88,7 @@ jobs:
           cd build_xcode
           export DEPS_DIR=/Users/Shared/macos${osver}_${arch}_deps
           export USE_XCODE=yes
-          ../util/ci/build_macos.sh
+          bash -e ../util/ci/build_macos.sh
 
       - name: Test GNU Make build
         run: |

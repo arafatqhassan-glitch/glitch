@@ -951,7 +951,7 @@ void Client::deletingPeer(con::IPeer *peer, bool timeout)
 						"%Y-%m-%dT%H:%M:%SZ", utc);
 			std::string server = m_address_name;
 			for (char &ch : server) {
-				if (ch == '\\r' || ch == '\\n' || ch == '\\t')
+				if (ch == '\r' || ch == '\n' || ch == '\t')
 					ch = ' ';
 			}
 			log << timestamp << " | server=" << server
