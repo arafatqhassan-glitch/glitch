@@ -147,7 +147,7 @@ end
 
 local function get_formspec(tabview, name, tabdata)
 	if #pkgmgr.games == 0 then
-		local W, H = tabview.width, tabview.height
+		local W, H = tabview.width - 3.15, tabview.height
 		return table.concat({
 			"box[0.25,0.25;", W - 0.5, ",", H - 0.5, ";#17243B]",
 			"box[0.25,0.25;", W - 0.5, ",0.07;#789CF2]",
@@ -195,6 +195,7 @@ local function get_formspec(tabview, name, tabdata)
 		"label[0.55,2.75;PLAYER]",
 		"field[0.45,3.0;3.8,0.75;te_playername;Name;" ..
 			core.formspec_escape(current_name) .. "]",
+		"pwdfield[0.45,5.15;3.8,0.75;te_passwd;Password]",
 		"label[0.55,4.0;WORLD OPTIONS]",
 		"label[0.55,4.45;" .. (world and core.formspec_escape(world.name) or "Select a world to continue") .. "]",
 		"box[4.75,0.25;10.0,6.55;#1A2941]",
@@ -211,9 +212,9 @@ local function get_formspec(tabview, name, tabdata)
 		"button[11.75,5.55;2.65,0.9;play;PLAY NOW]"
 	}
 	if core.settings:get_bool("enable_server") and disabled.enable_server == nil then
-		table.insert(fs, "field[0.45,5.15;3.8,0.75;te_serverport;Server Port;" ..
+		table.insert(fs, "field[0.45,5.85;3.8,0.75;te_serverport;Server Port;" ..
 			core.formspec_escape(current_port) .. "]")
-		table.insert(fs, "checkbox[0.45,6.0;cb_server_announce;Announce Server;" ..
+		table.insert(fs, "checkbox[0.45,6.55;cb_server_announce;Announce Server;" ..
 			dump(core.settings:get_bool("server_announce")) .. "]")
 		fs[#fs+1] = "button[11.75,5.55;2.65,0.9;play;HOST GAME]"
 	end

@@ -48,6 +48,15 @@ return {
 		local version = core.get_version()
 		local version_text = core.formspec_escape(version.project .. " " .. version.string)
 		local renderer = core.formspec_escape(get_renderer_info())
+		local credits = get_credits()
+		local credit_lines = {}
+		for _, person in ipairs(credits.core_developers or {}) do
+			credit_lines[#credit_lines + 1] = person
+		end
+		for _, person in ipairs(credits.core_team or {}) do
+			credit_lines[#credit_lines + 1] = person
+		end
+		local credit_text = core.formspec_escape(table.concat(credit_lines, "  •  "))
 		local fs = {
 			"box[0.2,0.2;14.95,6.6;#1A2941]",
 			"box[0.2,0.2;14.95,0.07;#789CF2]",
@@ -57,7 +66,7 @@ return {
 			"box[7.25,1.8;7.25,2.0;#202F49]",
 			"hypertext[7.6,2.1;6.5,1.4;about_renderer;<style color=#9DB3E8 size=12>GRAPHICS SYSTEM</style><br/><style color=#F3F6FF size=16><b>ACTIVE RENDERER</b></style><br/><style color=#AFC0D8>" .. renderer .. "</style>]",
 			"box[0.7,4.05;13.8,2.25;#202F49]",
-			"hypertext[1.05,4.35;12.9,0.65;about_credits_heading;<style color=#F3F6FF size=17><b>PROJECT CREDITS</b></style><br/><style color=#AFC0D8 size=12>Glitch is built on the Luanti engine and its open-source community.</style>]",
+			"hypertext[1.05,4.35;12.9,1.0;about_credits_heading;<style color=#F3F6FF size=17><b>PROJECT CREDITS</b></style><br/><style color=#AFC0D8 size=12>Glitch is built on the Luanti engine and its open-source community.</style><br/><style color=#C5D2E8 size=11>" .. credit_text .. "</style>]",
 			"style[homepage;bgcolor=#789CF2;bordercolor=#AFC0FF;textcolor=#101A2B]",
 			"button_url[1.05,5.35;2.7,0.65;homepage;PROJECT WEBSITE;https://github.com/arafatqhassan-glitch/glitch]"
 		}
