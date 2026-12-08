@@ -146,136 +146,78 @@ local function get_disabled_settings(game)
 end
 
 local function get_formspec(tabview, name, tabdata)
-
-	-- Point the player to ContentDB when no games are found
 	if #pkgmgr.games == 0 then
-		local W = tabview.width
-		local H = tabview.height
-
-		local hypertext = "<global valign=middle halign=center size=18 color=#F1F5FF>" ..
-				"<b><style color=#FFFFFF size=22>GLITCH</style></b>\n" ..
-				fgettext_ne("A game platform for discovering and playing worlds.") .. "\n\n" ..
-				fgettext_ne("No game is installed yet. Browse the game library to get started.")
-
-		local panel_y = 0.45
-		local panel_h = H - 1.0
-		local button_y = H * 2/3 - 0.35
+		local W, H = tabview.width, tabview.height
 		return table.concat({
-			"box[0.25,", panel_y, ";", W - 0.5, ",", panel_h, ";#14233BCC]",
-			"box[0.25,", panel_y, ";", W - 0.5, ",0.06;#5B9BE8]",
-			"hypertext[0.75,0.7;", W - 1.5, ",", button_y - 0.7, ";ht;", core.formspec_escape(hypertext), "]",
-			"style[game_open_cdb;bgcolor=#00AFC4;bordercolor=#6AF4FF;textcolor=#04131D]",
-			"button[5.25,", button_y, ";5,1.15;game_open_cdb;", fgettext("Browse Games"), "]"})
+			"box[0.25,0.25;", W - 0.5, ",", H - 0.5, ";#17243B]",
+			"box[0.25,0.25;", W - 0.5, ",0.07;#789CF2]",
+			"hypertext[0.85,0.75;", W - 1.7, ",1.25;glitch_welcome;<style color=#F3F6FF size=26><b>WELCOME TO GLITCH</b></style><br/><style color=#AFC0DF size=15>One place for your worlds, servers and community content.</style>]",
+			"box[0.85,2.25;6.1,3.55;#202F49]",
+			"hypertext[1.2,2.65;5.4,1.5;glitch_empty;<style color=#E9F0FF size=19><b>YOUR LIBRARY IS EMPTY</b></style><br/><style color=#AFC0D8>Install a game from Content to create your first world.</style>]",
+			"style[game_open_cdb;bgcolor=#789CF2;bordercolor=#AFC0FF;textcolor=#101A2B]",
+			"button[1.2,4.65;5.4,0.85;game_open_cdb;EXPLORE GAMES]",
+			"box[7.25,2.25;", W - 8.1, ",3.55;#1B2B43]",
+			"hypertext[7.65,2.65;", W - 8.9, ",2.6;glitch_feature;<style color=#91A9D8 size=14><b>YOUR NEXT ADVENTURE</b></style><br/><style color=#F3F6FF size=19>Discover new worlds</style><br/><style color=#AFC0D8>Browse community games, join multiplayer servers, and build your own collection.</style>]"
+		})
 	end
 
-	local retval = ""
-
-	local index = core.get_textlist_index("sp_worlds") or filterlist.get_current_index(menudata.worldlist,
-				tonumber(core.settings:get("mainmenu_last_selected_world"))) or 0
-
+	local index = core.get_textlist_index("sp_worlds") or
+		filterlist.get_current_index(menudata.worldlist,
+			tonumber(core.settings:get("mainmenu_last_selected_world"))) or 0
 	local list = menudata.worldlist:get_list()
-	-- When changing tabs to a world list with fewer entries, the last index is selected (visually).
-	-- However, the formspec fields lag behind, thus 'index > #list' can be a valid choice.
 	local world = list and list[math.min(index, #list)]
-	local game
-
-	if world then
-		game = pkgmgr.find_by_gameid(world.gameid)
-	else
-		game = current_game()
-	end
-	local disabled_settings = get_disabled_settings(game)
-
+	local game = world and pkgmgr.find_by_gameid(world.gameid) or current_game()
+	local disabled = get_disabled_settings(game)
 	local creative, damage, host = "", "", ""
-
-	-- Y offsets for game settings checkboxes
-	local y = 0.2
-	local yo = 0.5625
-
-	if world then
-		if disabled_settings["creative_mode"] == nil then
-			creative = "checkbox[0,"..y..";cb_creative_mode;".. fgettext("Creative Mode") .. ";" ..
-				dump(core.settings:get_bool("creative_mode")) .. "]"
-			y = y + yo
-		end
-		if disabled_settings["enable_damage"] == nil then
-			damage = "checkbox[0,"..y..";cb_enable_damage;".. fgettext("Enable Damage") .. ";" ..
-				dump(core.settings:get_bool("enable_damage")) .. "]"
-			y = y + yo
-		end
-		if disabled_settings["enable_server"] == nil then
-			host = "checkbox[0,"..y..";cb_server;".. fgettext("Host Server") ..";" ..
-				dump(core.settings:get_bool("enable_server")) .. "]"
-			y = y + yo
-		end
+	local y = 0.35
+	local step = 0.62
+	if world and disabled.creative_mode == nil then
+		creative = "checkbox[0.45," .. y .. ";cb_creative_mode;Creative Mode;" ..
+			dump(core.settings:get_bool("creative_mode")) .. "]"
+		y = y + step
+	end
+	if world and disabled.enable_damage == nil then
+		damage = "checkbox[0.45," .. y .. ";cb_enable_damage;Enable Damage;" ..
+			dump(core.settings:get_bool("enable_damage")) .. "]"
+		y = y + step
+	end
+	if world and disabled.enable_server == nil then
+		host = "checkbox[0.45," .. y .. ";cb_server;Host Server;" ..
+			dump(core.settings:get_bool("enable_server")) .. "]"
+		y = y + step
 	end
 
-	retval = retval .. "container[5.25,4.875]"
-	if world then
-		retval = retval ..
-				"button[0,0;3.225,0.8;world_delete;".. fgettext("Delete") .. "]" ..
-				"button[3.325,0;3.225,0.8;world_configure;".. fgettext("Select Mods") .. "]"
+	local fs = {
+		"box[0.25,0.25;4.25,6.55;#1A2941]",
+		"box[0.25,0.25;4.25,0.06;#789CF2]",
+		"label[0.55,0.55;PLAY SETTINGS]",
+		creative, damage, host,
+		"label[0.55,2.75;PLAYER]",
+		"field[0.45,3.0;3.8,0.75;te_playername;Name;" ..
+			core.formspec_escape(current_name) .. "]",
+		"label[0.55,4.0;WORLD OPTIONS]",
+		"label[0.55,4.45;" .. (world and core.formspec_escape(world.name) or "Select a world to continue") .. "]",
+		"box[4.75,0.25;10.0,6.55;#1A2941]",
+		"box[4.75,0.25;10.0,0.06;#789CF2]",
+		"hypertext[5.15,0.45;9.2,0.8;world_heading;<style color=#F3F6FF size=19><b>YOUR WORLDS</b></style><br/><style color=#AFC0D8>Choose where to play</style>]",
+		"textlist[5.15,1.45;9.2,3.85;sp_worlds;" .. menu_render_worldlist() .. ";" .. index .. "]",
+		"style[world_create;bgcolor=#293B5B;bordercolor=#789CF2;textcolor=#F3F6FF]",
+		"style[world_delete;bgcolor=#202F49;bordercolor=#435A7A;textcolor=#E8EEFA]",
+		"style[world_configure;bgcolor=#202F49;bordercolor=#435A7A;textcolor=#E8EEFA]",
+		"style[play;bgcolor=#789CF2;bordercolor=#AFC0FF;textcolor=#101A2B]",
+		"button[5.15,5.65;2.0,0.72;world_create;NEW WORLD]",
+		"button[7.25,5.65;2.0,0.72;world_delete;DELETE]",
+		"button[9.35,5.65;2.3,0.72;world_configure;SELECT MODS]",
+		"button[11.75,5.55;2.65,0.9;play;PLAY NOW]"
+	}
+	if core.settings:get_bool("enable_server") and disabled.enable_server == nil then
+		table.insert(fs, "field[0.45,5.15;3.8,0.75;te_serverport;Server Port;" ..
+			core.formspec_escape(current_port) .. "]")
+		table.insert(fs, "checkbox[0.45,6.0;cb_server_announce;Announce Server;" ..
+			dump(core.settings:get_bool("server_announce")) .. "]")
+		fs[#fs+1] = "button[11.75,5.55;2.65,0.9;play;HOST GAME]"
 	end
-	retval = retval ..
-			"style[play;bgcolor=#00C7D8;bordercolor=#8AFFFF;textcolor=#04131D]" ..
-			"style[world_create;bgcolor=#123A50;bordercolor=#35D8E8;textcolor=#E9FDFF]" ..
-			"style[world_delete;bgcolor=#172A40;bordercolor=#31566F;textcolor=#DDFBFF]" ..
-			"style[world_configure;bgcolor=#172A40;bordercolor=#31566F;textcolor=#DDFBFF]" ..
-			"button[6.65,0;3.225,0.8;world_create;".. fgettext("New") .. "]" ..
-			"container_end[]" ..
-			"container[0.375,0.375]" ..
-			creative ..
-			damage ..
-			host ..
-			"container_end[]" ..
-			"container[5.25,0.375]" ..
-			"label[0,0.2;".. fgettext("Select World:") .. "]"..
-			"textlist[0,0.5;9.875,3.9;sp_worlds;" ..
-			menu_render_worldlist() ..
-			";" .. index .. "]" ..
-			"container_end[]"
-
-	if core.settings:get_bool("enable_server") and disabled_settings["enable_server"] == nil then
-		retval = retval ..
-				"button[10.1875,5.925;4.9375,0.8;play;".. fgettext("Host Game") .. "]" ..
-				"container[0.375,0.375]" ..
-				"checkbox[0,"..y..";cb_server_announce;" .. fgettext("Announce Server") .. ";" ..
-				dump(core.settings:get_bool("server_announce")) .. "]"
-
-		-- Reset y so that the text fields always start at the same position,
-		-- regardless of whether some of the checkboxes are hidden.
-		y = 0.2 + 4 * yo + 0.35
-
-		retval = retval .. "field[0," .. y .. ";4.5,0.75;te_playername;" .. fgettext("Name") .. ";" ..
-				core.formspec_escape(current_name) .. "]"
-
-		y = y + 1.15 + 0.25
-
-		retval = retval .. "pwdfield[0," .. y .. ";4.5,0.75;te_passwd;" .. fgettext("Password") .. "]"
-
-		y = y + 1.15 + 0.25
-
-		local bind_addr = core.settings:get("bind_address")
-		if bind_addr ~= nil and bind_addr ~= "" then
-			retval = retval ..
-				"field[0," .. y .. ";3,0.75;te_serveraddr;" .. fgettext("Bind Address") .. ";" ..
-				core.formspec_escape(core.settings:get("bind_address")) .. "]" ..
-				-- TRANSLATORS: Network port
-				"field[3.25," .. y .. ";1.25,0.75;te_serverport;" .. fgettext("Port") .. ";" ..
-				core.formspec_escape(current_port) .. "]"
-		else
-			retval = retval ..
-				"field[0," .. y .. ";4.5,0.75;te_serverport;" .. fgettext("Server Port") .. ";" ..
-				core.formspec_escape(current_port) .. "]"
-		end
-
-		retval = retval .. "container_end[]"
-	elseif world then
-		retval = retval ..
-				"button[10.1875,5.925;4.9375,0.8;play;" .. fgettext("Play Game") .. "]"
-	end
-
-	return retval
+	return table.concat(fs)
 end
 
 local function main_button_handler(this, fields, name, tabdata)

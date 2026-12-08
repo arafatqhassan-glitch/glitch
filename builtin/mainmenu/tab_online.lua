@@ -97,7 +97,9 @@ local function get_formspec(tabview, name, tabdata)
 
 	local retval =
 		-- Search
-		"field[0.25,0.25;7,0.75;te_search;;" .. core.formspec_escape(tabdata.search_for) .. "]" ..
+		"box[0.1,0.05;9.4,0.95;#1B2B43]" ..
+		"label[0.35,0.18;DISCOVER SERVERS]" ..
+		"field[0.35,0.42;6.7,0.75;te_search;Search servers;" .. core.formspec_escape(tabdata.search_for) .. "]" ..
 		"tooltip[te_search;" .. core.formspec_escape(table.concat({
 				fgettext("Possible filters"),
 				"game:<name>",
@@ -117,7 +119,7 @@ local function get_formspec(tabview, name, tabdata)
 		"container_end[]" ..
 
 		"container[9.75,0]" ..
-		"box[0,0;5.75,7.1;#666666]" ..
+		"box[0,0;5.75,7.1;#1A2941]" .. "box[0,0;5.75,0.06;#789CF2]" .. "label[0.3,0.18;SERVER DETAILS]" ..
 
 		-- TRANSLATORS: Network address
 		"label[0.25,0.35;" .. fgettext("Address") .. "]" ..
@@ -130,7 +132,7 @@ local function get_formspec(tabview, name, tabdata)
 
 		-- Description Background
 		"label[0.25,1.6;" .. fgettext("Server Description") .. "]" ..
-		"box[0.25,1.85;5.25,2.7;#999999]"..
+		"box[0.25,1.85;5.25,2.7;#111C2D]"..
 
 		-- Name / Password
 		"container[0,4.8]" ..
@@ -146,8 +148,8 @@ local function get_formspec(tabview, name, tabdata)
 		retval = retval .. "button[0.25,6;2.5,0.75;btn_mp_register;" .. fgettext("Register") .. "]"
 	end
 	-- TRANSLATORS: Login to server
-	retval = retval .. "style[btn_mp_login;bgcolor=#00C7D8;bordercolor=#8AFFFF;textcolor=#04131D]" ..
-		"style[btn_mp_register;bgcolor=#123A50;bordercolor=#35D8E8;textcolor=#E9FDFF]" ..
+	retval = retval .. "style[btn_mp_login;bgcolor=#789CF2;bordercolor=#AFC0FF;textcolor=#101A2B]" ..
+		"style[btn_mp_register;bgcolor=#293B5B;bordercolor=#789CF2;textcolor=#F3F6FF]" ..
 		"button[3,6;2.5,0.75;btn_mp_login;" .. fgettext("Connect") .. "]"
 
 	local selected_server = find_selected_server()
@@ -256,7 +258,7 @@ local function get_formspec(tabview, name, tabdata)
 		"align=inline,padding=0.25,width=1.5;" ..
 		"color,align=inline,span=1;" ..
 		"text,align=inline,padding=1]" ..
-		"table[0.25,1;9.25,5.8;servers;"
+		"box[0.1,1.05;9.4,5.95;#1A2941]" .. "table[0.25,1.25;9.1,5.5;servers;"
 
 	local servers = get_sorted_servers()
 

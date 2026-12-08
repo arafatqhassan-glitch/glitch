@@ -100,6 +100,12 @@ local function get_formspec(tabview, name, tabdata)
 	end
 
 	local retval = {
+		"box[0.1,0.05;15.2,0.82;#1A2941]",
+		"hypertext[0.35,0.12;8.0,0.65;content_title;<style color=#F3F6FF size=18><b>CONTENT LIBRARY</b></style><br/><style color=#AFC0D8 size=11>Manage games, mods and visual packs</style>]",
+		"box[0.1,0.95;6.65,6.0;#1A2941]",
+		"box[6.95,0.95;8.35,6.0;#1A2941]",
+		"style_type[button;bgcolor=#202F49;bordercolor=#435A7A;textcolor=#E8EEFA]",
+		"style[btn_contentdb;bgcolor=#789CF2;bordercolor=#AFC0FF;textcolor=#101A2B]",
 		string.format("tabheader[0.4,1.0;6.3,0.6;content_subtab;%s,%s,%s;%i;true;false]",
 			fgettext("Games"), fgettext("Mods"), fgettext("Texture packs"), tabdata.subtab),
 		"tablecolumns[color;tree;image,align=inline,width=1.5",

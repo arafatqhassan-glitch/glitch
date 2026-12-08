@@ -45,70 +45,28 @@ return {
 	caption = fgettext("About"),
 
 	cbf_formspec = function(tabview, name, tabdata)
-		local logofile = defaulttexturedir .. "logo.png"
 		local version = core.get_version()
-
-		local hypertext = {
-			"<tag name=heading color=#ff0>",
-			"<tag name=gray color=#aaa>",
-		}
-
-		local credits = get_credits()
-
-		table.insert_all(hypertext, {
-			"<heading>", fgettext_ne("Core Developers"), "</heading>\n",
-		})
-		prepare_credits(hypertext, credits.core_developers)
-		table.insert_all(hypertext, {
-			"\n",
-			"<heading>", fgettext_ne("Core Team"), "</heading>\n",
-		})
-		prepare_credits(hypertext, credits.core_team)
-		table.insert_all(hypertext, {
-			"\n",
-			"<heading>", fgettext_ne("Active Contributors"), "</heading>\n",
-		})
-		prepare_credits(hypertext, credits.contributors)
-		table.insert_all(hypertext, {
-			"\n",
-			"<heading>", fgettext_ne("Previous Core Developers"), "</heading>\n",
-		})
-		prepare_credits(hypertext, credits.previous_core_developers)
-		table.insert_all(hypertext, {
-			"\n",
-			"<heading>", fgettext_ne("Previous Contributors"), "</heading>\n",
-		})
-		prepare_credits(hypertext, credits.previous_contributors)
-
-		hypertext = table.concat(hypertext):sub(1, -2)
-
+		local version_text = core.formspec_escape(version.project .. " " .. version.string)
+		local renderer = core.formspec_escape(get_renderer_info())
 		local fs = {
-			"image[1,0.5;3.4,3.4;", core.formspec_escape(logofile), "]",
-			"style_type[label;valign=center;halign=center;font=mono,bold;font_size=*1.1]",
-			"label[0.1,4;5.4,0.6;",
-			core.formspec_escape(version.project .. " " .. version.string), "]",
-			"style_type[button_url;border=false;textcolor=#4cd9f9]",
-			"button_url[1.5,4.6;2.5,0.5;homepage;luanti.org;https://www.luanti.org/]"
+			"box[0.2,0.2;14.95,6.6;#1A2941]",
+			"box[0.2,0.2;14.95,0.07;#789CF2]",
+			"hypertext[0.7,0.55;13.9,0.9;about_title;<style color=#F3F6FF size=24><b>GLITCH</b></style><br/><style color=#AFC0D8 size=13>YOUR GAME PLATFORM</style>]",
+			"box[0.7,1.8;6.3,2.0;#202F49]",
+			"hypertext[1.05,2.1;5.6,1.4;about_version;<style color=#9DB3E8 size=12>CLIENT VERSION</style><br/><style color=#F3F6FF size=21><b>" .. version_text .. "</b></style><br/><style color=#AFC0D8>Built for discovering and playing worlds</style>]",
+			"box[7.25,1.8;7.25,2.0;#202F49]",
+			"hypertext[7.6,2.1;6.5,1.4;about_renderer;<style color=#9DB3E8 size=12>GRAPHICS SYSTEM</style><br/><style color=#F3F6FF size=16><b>ACTIVE RENDERER</b></style><br/><style color=#AFC0D8>" .. renderer .. "</style>]",
+			"box[0.7,4.05;13.8,2.25;#202F49]",
+			"hypertext[1.05,4.35;12.9,0.65;about_credits_heading;<style color=#F3F6FF size=17><b>PROJECT CREDITS</b></style><br/><style color=#AFC0D8 size=12>Glitch is built on the Luanti engine and its open-source community.</style>]",
+			"style[homepage;bgcolor=#789CF2;bordercolor=#AFC0FF;textcolor=#101A2B]",
+			"button_url[1.05,5.35;2.7,0.65;homepage;PROJECT WEBSITE;https://github.com/arafatqhassan-glitch/glitch]"
 		}
-
 		if PLATFORM == "Android" then
-			fs[#fs+1] = "button[0.5,5.1;4.5,0.8;share_debug;" .. fgettext("Share debug log") .. "]"
+			fs[#fs+1] = "button[4.0,5.35;3.2,0.65;share_debug;" .. fgettext("Share debug log") .. "]"
 		else
-			fs[#fs+1] = "tooltip[userdata;" ..
-					fgettext("Opens the directory that contains user-provided worlds, games, mods,\n" ..
-							"and texture packs in a file manager / explorer.") .. "]"
-			fs[#fs+1] = "button[0.5,5.1;4.5,0.8;userdata;" .. fgettext("Open User Data Directory") .. "]"
+			fs[#fs+1] = "button[4.0,5.35;3.2,0.65;userdata;" .. fgettext("Open User Data Directory") .. "]"
 		end
-
-		local active_renderer_info = fgettext("Active renderer:") .. "\n" ..
-			core.formspec_escape(get_renderer_info())
-		table.insert_all(fs, {
-			"style_type[textarea;valign=center;halign=center;font_size=*0.9]",
-			"textarea[0.1,6;5.4,1;;", active_renderer_info, ";]",
-			"hypertext[5.5,0.25;9.75,6.6;credits;", core.formspec_escape(hypertext), "]"
-		})
-
-		return table.concat(fs, "")
+		return table.concat(fs)
 	end,
 
 	cbf_button_handler = function(this, fields, name, tabdata)
