@@ -89,7 +89,7 @@ local function get_formspec(self)
 				"style_type[field;bgcolor=#111C2D;bordercolor=#344A68;textcolor=#EAF1FF]" ..
 				"style_type[textarea;bgcolor=#111C2D;bordercolor=#344A68;textcolor=#D8E2F3]"
 	end
-	formspec = formspec .. (("bgcolor[#080F1D;neither]container[0,%f]" ..
+	formspec = formspec .. (("bgcolor[#080F1D;true]container[0,%f]" ..
 			"box[0,0;%f,%f;#101B2EFF]"):format(
 			TABHEADER_H, orig_tsize.width, orig_tsize.height))
 	if self.name == "maintab" then
