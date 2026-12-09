@@ -2,7 +2,7 @@
 -- Copyright (C) 2014 sapier
 -- SPDX-License-Identifier: LGPL-2.1-or-later
 
-MAIN_TAB_W = 18.7
+MAIN_TAB_W = 15.5
 MAIN_TAB_H = 7.1
 TABHEADER_H = 0.85
 GAMEBAR_H = 1.25

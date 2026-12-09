@@ -54,7 +54,9 @@ function mm_game_theme.set_engine(hide_decorations)
 		core.set_sky_color(c.sky)
 	end
 
--- Glitch keeps the launcher sky clear; world weather is unaffected.
+	if not have_bg then
+		core.set_clouds(core.settings:get_bool("menu_clouds"))
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -94,7 +96,9 @@ function mm_game_theme.set_game(gamedetails)
 		core.set_sky_color(c.sky)
 	end
 
--- Glitch keeps the launcher sky clear; world weather is unaffected.
+	if not have_bg then
+		core.set_clouds(core.settings:get_bool("menu_clouds"))
+	end
 end
 
 --------------------------------------------------------------------------------
