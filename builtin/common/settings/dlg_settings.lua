@@ -178,7 +178,6 @@ local function load()
 		title = fgettext_ne("Accessibility"),
 		content = {
 			"language",
-			import_component,
 			{ heading = fgettext_ne("General") },
 			"font_size",
 			"chat_font_size",
@@ -201,6 +200,17 @@ local function load()
 	})
 
 	load_settingtypes()
+
+	-- Keep Import beside Language in the standard User Interfaces settings page.
+	local user_interfaces_page = page_by_id.user_interfaces
+	if user_interfaces_page then
+		for index, setting in ipairs(user_interfaces_page.content) do
+			if setting == "language" then
+				table.insert(user_interfaces_page.content, index + 1, import_component)
+				break
+			end
+		end
+	end
 
 	-- insert after "touch_controls"
 	table.insert(page_by_id.controls_touchscreen.content, 2, touchscreen_layout)
