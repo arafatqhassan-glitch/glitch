@@ -29,6 +29,14 @@ public:
 	// This is the one method that we have to implement
 	virtual bool OnEvent(const SEvent &event);
 
+	// Inject authenticated remote-controller input into the normal game input state.
+	void setRemoteKeyDown(GameKeyType action, float value);
+	void addRemoteMouseMovement(s32 dx, s32 dy)
+	{
+		mouse_movement.X += dx;
+		mouse_movement.Y += dy;
+	}
+
 	// Gets the analog value corresponding to a key
 	float GetAxisValue(GameKeyType key) const { return axisValues[key]; }
 

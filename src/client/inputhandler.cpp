@@ -28,6 +28,15 @@ InputHandler::InputHandler()
 		g_settings->registerChangedCallback(name, &settingChangedCallback, this);
 }
 
+
+void MyEventReceiver::setRemoteKeyDown(GameKeyType action, float value)
+{
+	if (static_cast<size_t>(action) >= GameKeyType::INTERNAL_ENUM_COUNT)
+		return;
+	value = std::max(0.0f, std::min(value, 1.0f));
+	setKeyDown(action, std::pair(value, true));
+}
+
 void MyEventReceiver::reloadKeybindings()
 {
 	clearKeyCache();
