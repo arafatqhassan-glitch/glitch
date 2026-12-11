@@ -30,7 +30,9 @@ public:
 	virtual bool OnEvent(const SEvent &event);
 
 	// Inject authenticated remote-controller input into the normal game input state.
+	// These methods must be called on the game/input thread.
 	void setRemoteKeyDown(GameKeyType action, float value);
+	void releaseRemoteKeys();
 	void addRemoteMouseMovement(s32 dx, s32 dy)
 	{
 		mouse_movement.X += dx;
@@ -82,6 +84,7 @@ public:
 	{
 		physicalKeyDown.clear();
 		axisValues.fill(0);
+		remoteAxisValues.fill(0);
 		keyWasDown.reset();
 		keyWasPressed.reset();
 		keyWasReleased.reset();
@@ -93,6 +96,7 @@ public:
 	void releaseAllKeys()
 	{
 		physicalKeyDown.clear();
+		remoteAxisValues.fill(0);
 		for (size_t i = 0; i < KeyType::INTERNAL_ENUM_COUNT; i++)
 			keyWasReleased[i] = keyWasReleased[i] || axisValues[i] > 0;
 		axisValues.fill(0);
@@ -169,6 +173,7 @@ private:
 
 	// The current state of keys
 	std::array<float, GameKeyType::INTERNAL_ENUM_COUNT> axisValues;
+	std::array<float, GameKeyType::INTERNAL_ENUM_COUNT> remoteAxisValues{};
 
 	// Like axisValues but only reset when that key is read
 	std::bitset<GameKeyType::INTERNAL_ENUM_COUNT> keyWasDown;

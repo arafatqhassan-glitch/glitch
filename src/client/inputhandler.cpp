@@ -34,7 +34,17 @@ void MyEventReceiver::setRemoteKeyDown(GameKeyType action, float value)
 	if (static_cast<size_t>(action) >= GameKeyType::INTERNAL_ENUM_COUNT)
 		return;
 	value = std::max(0.0f, std::min(value, 1.0f));
-	setKeyDown(action, std::pair(value, true));
+	remoteAxisValues[static_cast<size_t>(action)] = value;
+	setKeyDown(action, checkKeyDown(action));
+}
+
+void MyEventReceiver::releaseRemoteKeys()
+{
+	remoteAxisValues.fill(0);
+	for (size_t i = 0; i < GameKeyType::INTERNAL_ENUM_COUNT; i++) {
+		auto action = static_cast<GameKeyType>(i);
+		setKeyDown(action, checkKeyDown(action));
+	}
 }
 
 void MyEventReceiver::reloadKeybindings()
@@ -197,8 +207,8 @@ void MyEventReceiver::setKeyDown(GameKeyType action, std::pair<float, bool> new_
 
 std::pair<float, bool> MyEventReceiver::checkKeyDown(GameKeyType action) const
 {
-	auto value = 0.0f;
-	bool setWasKeyDown = false;
+	auto value = remoteAxisValues[static_cast<size_t>(action)];
+	bool setWasKeyDown = value > 0;
 	for (const auto &key : keybindings[action].keys) {
 		auto p = physicalKeyDown.find(key);
 		if (p != physicalKeyDown.end()) {
