@@ -29,6 +29,9 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
+import android.net.Uri;
 import android.util.Log;
 import android.view.View;
 import android.widget.ProgressBar;
@@ -53,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
 	private ProgressBar mProgressBar;
 	private TextView mTextView;
 	private SharedPreferences sharedPreferences;
+	private boolean startupStarted = false;
 
 	private final BroadcastReceiver myReceiver = new BroadcastReceiver() {
 		@Override
@@ -106,6 +110,31 @@ public class MainActivity extends AppCompatActivity {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
 			createNotificationChannel();
 
+		continueStartupIfStorageAllowed();
+	}
+
+	@Override
+	protected void onResume() {
+		super.onResume();
+		continueStartupIfStorageAllowed();
+	}
+
+	private void continueStartupIfStorageAllowed() {
+		if (startupStarted)
+			return;
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+			Toast.makeText(this, "Allow Glitch to manage all files to store game data in Internal storage/Glitch/files", Toast.LENGTH_LONG).show();
+			try {
+				Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+					Uri.parse("package:" + getPackageName()));
+				startActivity(permissionIntent);
+			} catch (Exception e) {
+				Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+				startActivity(permissionIntent);
+			}
+			return;
+		}
+		startupStarted = true;
 		checkAppVersion();
 	}
 
