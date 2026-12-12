@@ -9,6 +9,8 @@ android {
 		externalNativeBuild {
 			cmake {
 				arguments "-DANDROID_STL=c++_shared",
+				"-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld",
+				"-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld",
 					"-DENABLE_CURL=1", "-DENABLE_SOUND=1",
 					"-DENABLE_GETTEXT=1",
 					"-DBUILD_UNITTESTS=0", "-DENABLE_UPDATE_CHECKER=0"
