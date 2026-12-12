@@ -96,6 +96,66 @@ local function load()
 
 	core.full_settingtypes = settingtypes.parse_config_file(false, true)
 
+
+	local import_component = {
+		query_text = fgettext_ne("Import"),
+		context = "client",
+		get_formspec = function(self, avail_w)
+			local btn_w = math.min(avail_w, 6)
+			return ("button[0,0;%f,0.8;btn_import_content;%s]"):format(
+				btn_w, fgettext("Import")), 0.8
+		end,
+		on_submit = function(self, fields)
+			if fields.btn_import_content then
+				core.show_path_select_dialog("import_content",
+					fgettext("Select a .zip file containing a game or mod"), true)
+				return true
+			end
+
+			local archive = fields.import_content_accepted
+			if not archive then
+				return false
+			end
+			if not archive:lower():match("%.zip$") then
+				gamedata.errormessage = fgettext_ne("Import failed: please select a .zip archive.")
+				return true
+			end
+
+			local tempfolder = core.get_temp_path()
+			if not tempfolder or tempfolder == "" or not core.extract_zip(archive, tempfolder) then
+				if tempfolder and tempfolder ~= "" then
+					core.delete_dir(tempfolder)
+				end
+				gamedata.errormessage = fgettext_ne(
+					"Import failed: the ZIP archive is invalid or could not be extracted.")
+				return true
+			end
+
+			local basefolder = pkgmgr.get_base_folder(tempfolder)
+			if not basefolder or (basefolder.type ~= "game" and
+					basefolder.type ~= "mod" and basefolder.type ~= "modpack") then
+				core.delete_dir(tempfolder)
+				gamedata.errormessage = fgettext_ne(
+					"Import failed: the ZIP must contain one valid game, mod, or modpack folder.")
+				return true
+			end
+
+			local expected_type = basefolder.type == "game" and "game" or "mod"
+			local basename = basefolder.path:match("[^/\\\\]+$")
+			local installed_path, err = pkgmgr.install_dir(expected_type, tempfolder, basename)
+			core.delete_dir(tempfolder)
+			if not installed_path then
+				gamedata.errormessage = err or fgettext_ne("Import failed.")
+				return true
+			end
+
+			pkgmgr.reload_by_type(expected_type)
+			core.log("action", "Imported " .. basefolder.type .. ": " .. basename)
+			gamedata.errormessage = fgettext_ne("Import completed successfully.")
+			return true
+		end,
+	}
+
 	local touchscreen_layout = {
 		query_text = fgettext_ne("Touchscreen layout"),
 		requires = {
@@ -140,6 +200,17 @@ local function load()
 	})
 
 	load_settingtypes()
+
+	-- Keep Import beside Language in the standard User Interfaces settings page.
+	local user_interfaces_page = page_by_id.user_interfaces
+	if user_interfaces_page then
+		for index, setting in ipairs(user_interfaces_page.content) do
+			if setting == "language" then
+				table.insert(user_interfaces_page.content, index + 1, import_component)
+				break
+			end
+		end
+	end
 
 	-- insert after "touch_controls"
 	table.insert(page_by_id.controls_touchscreen.content, 2, touchscreen_layout)

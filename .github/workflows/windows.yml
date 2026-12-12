@@ -60,7 +60,9 @@ jobs:
            EXISTING_MINETEST_DIR=$PWD \
            ./util/buildbot/buildwin${{ matrix.config.bits }}.sh B
            mkdir -p artifact
-           cp -v B/build/*.zip artifact/
+           for file in B/build/*.zip; do
+             cp -v "$file" "artifact/Glitch-windows-${{ matrix.config.bits }}-bit.zip"
+           done
 
       # Check that the resulting binary can run (DLLs etc.)
       - name: Runtime test
@@ -78,7 +80,9 @@ jobs:
            unzip -q -d "$dest" B/build/*.zip
            cd "$dest"/glitch-*-nsis
            makensis -WX -V3 sfx-launcher.nsi
-           cp -v "$dest"/*.exe $GITHUB_WORKSPACE/artifact/
+           for file in "$dest"/*.exe; do
+             cp -v "$file" "$GITHUB_WORKSPACE/artifact/Glitch-windows-x64.exe"
+           done
         if: ${{ matrix.config.nsis }}
 
       - uses: actions/upload-artifact@v7
@@ -169,7 +173,10 @@ jobs:
         run: |
           cpack -G ZIP -B "$env:GITHUB_WORKSPACE\Package"
           rm -r $env:GITHUB_WORKSPACE\Package\_CPack_Packages
-          Get-ChildItem "$env:GITHUB_WORKSPACE\Package\*.zip" | Rename-Item -NewName { $_.Name -replace '\.zip$', '-msvc.zip' }
+          Get-ChildItem "$env:GITHUB_WORKSPACE\Package\*.zip" | ForEach-Object {
+            $suffix = if ("${{ matrix.config.arch }}" -eq "x64") { "x64" } else { "x86" }
+            Rename-Item $_.FullName "Glitch-windows-$suffix-msvc.zip"
+          }
 
       - name: Save vcpkg cache
         uses: actions/cache/save@v6

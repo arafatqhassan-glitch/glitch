@@ -94,9 +94,6 @@ tasks.register("prepareAssets") {
 			from "${projRoot}/builtin" exclude "**/CMakeLists.txt" into "${assetsFolder}/builtin"
 		}
 		copy {
-			from "${projRoot}/scripts" into "${assetsFolder}/python/scripts"
-		}
-		copy {
 			from "${projRoot}/client/shaders" into "${assetsFolder}/client/shaders"
 		}
 		copy {

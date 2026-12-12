@@ -4,6 +4,12 @@
 
 #include "client.h"
 
+#ifdef __ANDROID__
+#include "porting.h"
+#include <fstream>
+#include <ctime>
+#endif
+
 #include "chatmessage.h"
 #include "client/clientevent.h"
 #include "clientdynamicinfo.h"
@@ -928,6 +934,31 @@ void Client::deletingPeer(con::IPeer *peer, bool timeout)
 		m_access_denied_reason = gettext("Connection timed out.");
 	else if (m_access_denied_reason.empty())
 		m_access_denied_reason = gettext("Connection aborted (protocol error?).");
+
+#ifdef __ANDROID__
+	// Keep Android server diagnostics in the same app-specific directory as
+	// the Java logger. Never write credentials or packet contents to this file.
+	{
+		const std::string log_path = porting::path_user + DIR_DELIM +
+				"glitch-server-log.txt";
+		std::ofstream log(log_path, std::ios::out | std::ios::app);
+		if (log.is_open()) {
+			const std::time_t now = std::time(nullptr);
+			const std::tm *utc = std::gmtime(&now);
+			char timestamp[32] = "unknown-time";
+			if (utc)
+				std::strftime(timestamp, sizeof(timestamp),
+						"%Y-%m-%dT%H:%M:%SZ", utc);
+			std::string server = m_address_name;
+			for (char &ch : server) {
+				if (ch == '\r' || ch == '\n' || ch == '\t')
+					ch = ' ';
+			}
+			log << timestamp << " | server=" << server
+					<< " | error=" << m_access_denied_reason << std::endl;
+		}
+	}
+#endif
 }
 
 void Client::requestMedia(const std::vector<std::string> &file_requests)

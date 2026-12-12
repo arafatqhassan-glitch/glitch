@@ -68,7 +68,7 @@ extern "C" {
 #endif
 
 // TODO: luanti.conf with migration
-#define CONFIGFILE "minetest.conf"
+#define CONFIGFILE "glitch.conf"
 #define DEBUGFILE "debug.txt"
 #define DEFAULT_SERVER_PORT 30000
 

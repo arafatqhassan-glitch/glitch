@@ -261,14 +261,17 @@ public class GameActivity extends SDLActivity {
 		return Utils.getUserDataDirectory(this).getAbsolutePath();
 	}
 
-	/** Path to the installed Python scripts directory (built-in scripts and user_scripts). */
-	public String getPythonScriptsPath() {
-		return Utils.getPythonScriptsDirectory(this).getAbsolutePath();
+	/** Append a server connection/authentication error to the Glitch server log.
+	 * Callers must pass sanitized messages; passwords and authentication tokens
+	 * must never be written to this log.
+	 */
+	public void logServerError(String server, String reason) {
+		GlitchServerLog.append(this, server, reason);
 	}
 
-	/** Path where users can add their own .py scripts. */
-	public String getPythonUserScriptsPath() {
-		return Utils.getPythonUserScriptsDirectory(this).getAbsolutePath();
+	/** Absolute path to the Glitch server diagnostic log. */
+	public String getServerLogPath() {
+		return GlitchServerLog.getFile(this).getAbsolutePath();
 	}
 
 	public String getCachePath() {
