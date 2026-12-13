@@ -4404,8 +4404,10 @@ bool GUIFormSpecMenu::preprocessEvent(const SEvent& event)
 	// Handle keyboard and touch input to show/hide focus outline
 	switch (event.EventType) {
 	case EET_KEY_INPUT_EVENT:
-		if (event.KeyInput.PressedDown && event.KeyInput.Key == KEY_TAB &&
-				!event.KeyInput.Control) {
+		if (event.KeyInput.PressedDown &&
+				((event.KeyInput.Key == KEY_TAB && !event.KeyInput.Control) ||
+				 event.KeyInput.Key == KEY_UP || event.KeyInput.Key == KEY_DOWN ||
+				 event.KeyInput.Key == KEY_LEFT || event.KeyInput.Key == KEY_RIGHT)) {
 			m_show_focus = true;
 			m_last_focused = nullptr;
 		}
