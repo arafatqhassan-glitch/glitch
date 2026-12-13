@@ -374,6 +374,9 @@ public:
 	*/
 	virtual IGUIElement *getNextElement(bool reverse = false, bool group = false) = 0;
 
+	//! Move focus spatially using a directional key (for keyboard and TV remotes).
+	virtual bool moveFocus(EKEY_CODE key) = 0;
+
 	//! Set the way the gui will handle automatic focus changes
 	/** The default is (EFF_SET_ON_LMOUSE_DOWN | EFF_SET_ON_TAB).
 	with the left mouse button.
