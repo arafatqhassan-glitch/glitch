@@ -243,8 +243,10 @@ gui::IGUIFont *FontEngine::initFont(FontSpec spec)
 	assert(spec.mode != FM_Unspecified);
 	assert(spec.size != FONT_SIZE_UNSPECIFIED);
 
-	if (spec.mode == _FM_Fallback)
-		spec.allow_server_media = false;
+	// Keep GUI fonts local and deterministic, matching the classic 5.8-era
+	// behavior. Server-provided font media can introduce glyph/rendering
+	// differences across clients, especially on Android TV.
+	spec.allow_server_media = false;
 
 	std::string setting_prefix = "";
 	if (spec.mode == FM_Mono)
