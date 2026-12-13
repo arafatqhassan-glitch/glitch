@@ -152,6 +152,8 @@ public:
 	//! Find the next element which would be selected when pressing the tab-key
 	IGUIElement *getNextElement(bool reverse = false, bool group = false) override;
 
+	bool moveFocus(EKEY_CODE key) override;
+
 	//! Set the way the gui will handle focus changes
 	void setFocusBehavior(u32 flags) override;
 
