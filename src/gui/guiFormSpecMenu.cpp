@@ -4566,6 +4566,14 @@ bool GUIFormSpecMenu::OnEvent(const SEvent& event)
 				m_show_debug = !m_show_debug;
 		}
 
+		// Let Android TV D-pad arrows move focus between menu controls before
+		// the legacy formspec up/down key handling runs.
+		if (event.KeyInput.PressedDown &&
+				(event.KeyInput.Key == KEY_UP || event.KeyInput.Key == KEY_DOWN ||
+				 event.KeyInput.Key == KEY_LEFT || event.KeyInput.Key == KEY_RIGHT) &&
+				Environment->moveFocus(event.KeyInput.Key))
+			return true;
+
 		if (event.KeyInput.PressedDown &&
 			(event.KeyInput.Key==KEY_RETURN ||
 			 event.KeyInput.Key==KEY_UP ||
