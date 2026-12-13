@@ -595,19 +595,8 @@ bool CGUIEnvironment::postEventFromUser(const SEvent &event)
 
 		// Android TV remotes send DPAD arrows as normal key events. Navigate
 		// between focusable menu controls without changing in-game movement.
-		if (event.KeyInput.PressedDown &&
-				(event.KeyInput.Key == KEY_UP || event.KeyInput.Key == KEY_DOWN ||
-				 event.KeyInput.Key == KEY_LEFT || event.KeyInput.Key == KEY_RIGHT)) {
-			if (!Focus) {
-				IGUIElement *first = getNextElement(false, false);
-				if (first && first != this && setFocus(first))
-					return true;
-			} else {
-				IGUIElement *next = findDirectionalFocus(this, Focus, event.KeyInput.Key);
-				if (next && setFocus(next))
-					return true;
-			}
-		}
+		if (event.KeyInput.PressedDown && moveFocus(event.KeyInput.Key))
+			return true;
 
 		// For keys we handle the event before changing focus to give elements the chance for catching the TAB
 		// Send focus changing event
@@ -633,6 +622,20 @@ bool CGUIEnvironment::postEventFromUser(const SEvent &event)
 	} // end switch
 
 	return false;
+}
+
+bool CGUIEnvironment::moveFocus(EKEY_CODE key)
+{
+	if (key != KEY_UP && key != KEY_DOWN && key != KEY_LEFT && key != KEY_RIGHT)
+		return false;
+
+	if (!Focus) {
+		IGUIElement *first = getNextElement(false, false);
+		return first && first != this && setFocus(first);
+	}
+
+	IGUIElement *next = findDirectionalFocus(this, Focus, key);
+	return next && setFocus(next);
 }
 
 //! returns the current gui skin
