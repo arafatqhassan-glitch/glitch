@@ -26,8 +26,68 @@
 #include "BuiltInFont.h"
 #include "os.h"
 
+#include <cstdlib>
+#include <limits>
+#include <vector>
+
 namespace gui
 {
+
+// Collect visible, enabled controls that can receive keyboard focus.
+static void collectFocusableElements(IGUIElement *root, std::vector<IGUIElement *> &elements)
+{
+	if (!root || !root->isVisible())
+		return;
+
+	if (root->isTabStop() && root->isEnabled())
+		elements.push_back(root);
+
+	for (auto *child : root->getChildren())
+		collectFocusableElements(child, elements);
+}
+
+// Move GUI focus spatially so Android TV remotes can navigate menus with a D-pad.
+static IGUIElement *findDirectionalFocus(IGUIElement *root, IGUIElement *current, EKEY_CODE key)
+{
+	if (!root || !current)
+		return nullptr;
+
+	const auto origin = current->getAbsolutePosition().getCenter();
+	std::vector<IGUIElement *> candidates;
+	collectFocusableElements(root, candidates);
+
+	IGUIElement *best = nullptr;
+	long long bestScore = std::numeric_limits<long long>::max();
+	for (auto *candidate : candidates) {
+		if (candidate == current)
+			continue;
+
+		const auto center = candidate->getAbsolutePosition().getCenter();
+		const s32 dx = center.X - origin.X;
+		const s32 dy = center.Y - origin.Y;
+		s32 primary = 0;
+		s32 secondary = 0;
+		switch (key) {
+		case KEY_LEFT:  primary = -dx; secondary = std::abs(dy); break;
+		case KEY_RIGHT: primary = dx;  secondary = std::abs(dy); break;
+		case KEY_UP:    primary = -dy; secondary = std::abs(dx); break;
+		case KEY_DOWN:  primary = dy;  secondary = std::abs(dx); break;
+		default: return nullptr;
+		}
+		if (primary <= 0)
+			continue;
+
+		// Prefer controls directly in the requested direction, while still
+		// allowing diagonal layouts when no perfectly aligned control exists.
+		const long long score = static_cast<long long>(primary) +
+				static_cast<long long>(secondary) * 2;
+		if (score < bestScore) {
+			bestScore = score;
+			best = candidate;
+		}
+	}
+	return best;
+}
 
 const io::path CGUIEnvironment::DefaultFontName = "#DefaultFont";
 
@@ -532,6 +592,22 @@ bool CGUIEnvironment::postEventFromUser(const SEvent &event)
 	case EET_KEY_INPUT_EVENT: {
 		if (Focus && Focus->OnEvent(event))
 			return true;
+
+		// Android TV remotes send DPAD arrows as normal key events. Navigate
+		// between focusable menu controls without changing in-game movement.
+		if (event.KeyInput.PressedDown &&
+				(event.KeyInput.Key == KEY_UP || event.KeyInput.Key == KEY_DOWN ||
+				 event.KeyInput.Key == KEY_LEFT || event.KeyInput.Key == KEY_RIGHT)) {
+			if (!Focus) {
+				IGUIElement *first = getNextElement(false, false);
+				if (first && first != this && setFocus(first))
+					return true;
+			} else {
+				IGUIElement *next = findDirectionalFocus(this, Focus, event.KeyInput.Key);
+				if (next && setFocus(next))
+					return true;
+			}
+		}
 
 		// For keys we handle the event before changing focus to give elements the chance for catching the TAB
 		// Send focus changing event
