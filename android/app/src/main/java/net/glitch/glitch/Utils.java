@@ -60,16 +60,6 @@ public class Utils {
 		}
 	}
 
-	@NonNull
-	public static File getPythonScriptsDirectory(@NonNull Context context) {
-		return createDirs(getUserDataDirectory(context), "python/scripts");
-	}
-
-	/** Returns the folder where users place their own Python scripts. */
-	@NonNull
-	public static File getPythonUserScriptsDirectory(@NonNull Context context) {
-		return createDirs(getPythonScriptsDirectory(context), "user_scripts");
-	}
 
 	@NonNull
 	public static File getCacheDirectory(@NonNull Context context) {
