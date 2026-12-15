@@ -94,8 +94,19 @@ void MapgenVolcanic::addVolcanicLava(BlockMakeData *data) {
 		for (s16 x = node_min.X; x <= node_max.X; ++x) {
 			const v2s16 p(x, z);
 			const VolcanoInfo volcano = getVolcanoInfo(p);
-			const s16 ground = find_stone_level(p);
+			s16 ground = find_stone_level(p);
 			if (ground < vm->m_area.MinEdge.Y || ground >= node_max.Y) continue;
+			// V6 adds a thin dirt/gravel/sand surface above the stone.
+			// Put lava above that layer, not buried inside it.
+			for (s16 y = ground + 1; y <= node_max.Y; ++y) {
+				const content_t c = vm->m_data[vm->m_area.index(x, y, z)].getContent();
+				if (c == c_dirt || c == c_dirt_with_grass || c == c_gravel ||
+						c == c_sand || c == c_desert_sand)
+					ground = y;
+				else
+					break;
+			}
+			if (ground >= node_max.Y) continue;
 			const bool crater_lake = volcano.crater && volcano.distance < CRATER_RADIUS - 3.0f;
 			const float spawn_distance = std::sqrt((float)x * x + (float)z * z);
 			const bool spawn_lava_ring = spawn_distance >= 9.0f && spawn_distance <= 17.0f;
