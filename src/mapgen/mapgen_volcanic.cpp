@@ -23,7 +23,7 @@ const NoiseParams np_volcanic_mountains(
 
 MapgenVolcanicParams::MapgenVolcanicParams() {
 	mgtype = MAPGEN_VOLCANIC;
-	np_trees = NoiseParams(-0.72, 0.28, v3f(250.0, 250.0, 250.0), 2, 4, 0.66, 2.0);
+	np_trees = NoiseParams(-0.55, 0.45, v3f(250.0, 250.0, 250.0), 2, 4, 0.66, 2.0);
 }
 
 MapgenVolcanic::MapgenVolcanic(MapgenVolcanicParams *params, EmergeParams *emerge)
