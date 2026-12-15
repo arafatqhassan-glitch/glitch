@@ -30,6 +30,7 @@
 #include "mapgen_valleys.h"
 #include "mapgen_singlenode.h"
 #include "mapgen_glitch.h"
+#include "mapgen_volcanic.h"
 #include "cavegen.h"
 #include "dungeongen.h"
 
@@ -80,6 +81,7 @@ static MapgenDesc g_reg_mapgens[] = {
 	{"singlenode", true},
 	{"v6",         true},
 	{"glitch_mapgen", true},
+	{"volcanic", true},
 };
 
 static_assert(
@@ -169,6 +171,8 @@ Mapgen *Mapgen::createMapgen(MapgenType mgtype, MapgenParams *params,
 		return new MapgenValleys((MapgenValleysParams *)params, emerge);
 	case MAPGEN_GLITCH:
 		return new MapgenGlitch(params, emerge);
+	case MAPGEN_VOLCANIC:
+		return new MapgenVolcanic((MapgenVolcanicParams *)params, emerge);
 	default:
 		return nullptr;
 	}
@@ -196,6 +200,8 @@ MapgenParams *Mapgen::createMapgenParams(MapgenType mgtype)
 		return new MapgenValleysParams;
 	case MAPGEN_GLITCH:
 		return new MapgenParams;
+	case MAPGEN_VOLCANIC:
+		return new MapgenVolcanicParams;
 	default:
 		return nullptr;
 	}
