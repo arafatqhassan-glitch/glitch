@@ -18,24 +18,17 @@ public class Utils {
 
 	@NonNull
 	public static File getUserDataDirectory(@NonNull Context context) {
-		// Use Android's app-specific external storage again. This is the old,
-		// reliable location and does not require MANAGE_EXTERNAL_STORAGE.
-		File externalRoot = context.getExternalFilesDir(null);
-		File userDir = createDirs(
-			externalRoot != null ? externalRoot : context.getFilesDir(),
-			"Minetest"
-		);
+		// All game files live directly in /storage/emulated/0/Glitch/files.
+		File storageRoot = android.os.Environment.getExternalStorageDirectory();
+		File userDir = createDirs(storageRoot, "Glitch/files");
 
-		// Preserve data created by builds that used /storage/emulated/0/Glitch/files.
-		File sharedDir = new File(
-			android.os.Environment.getExternalStorageDirectory(),
-			"Glitch/files"
-		);
-		if (sharedDir.isDirectory() && !sharedDir.equals(userDir)) {
+		// Migrate files from the temporary app-specific Minetest folder if present.
+		File oldDir = new File(context.getExternalFilesDir(null), "Minetest");
+		if (oldDir.isDirectory()) {
 			try {
-				copyMissingFiles(sharedDir, userDir);
+				copyMissingFiles(oldDir, userDir);
 			} catch (java.io.IOException e) {
-				Log.e("Utils", "Could not migrate data from the previous shared folder", e);
+				Log.e("Utils", "Could not migrate existing game data", e);
 			}
 		}
 
