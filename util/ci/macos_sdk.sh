@@ -12,7 +12,7 @@ download_macos_archive() {
 
 update_xcode_plist() {
 	plist=$1
-	minsdk=#2
+	minsdk="$2"
 
 	cp $plist Info.plist
 	plutil -convert xml1 Info.plist
