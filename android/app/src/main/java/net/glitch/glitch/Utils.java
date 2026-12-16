@@ -11,25 +11,42 @@ public class Utils {
 	@NonNull
 	public static File createDirs(@NonNull File root, @NonNull String dir) {
 		File f = new File(root, dir);
-		if (!f.isDirectory())
-			if (!f.mkdirs())
-				Log.e("Utils", "Directory " + dir + " cannot be created");
-
+		if (!f.isDirectory() && !f.mkdirs() && !f.isDirectory())
+			throw new IllegalStateException("Directory cannot be created: " + f.getAbsolutePath());
 		return f;
 	}
 
 	@NonNull
 	public static File getUserDataDirectory(@NonNull Context context) {
-		File storageRoot = android.os.Environment.getExternalStorageDirectory();
-		File userDir = createDirs(storageRoot, "Glitch/files");
-		File oldDir = new File(context.getExternalFilesDir(null), "Minetest");
-		if (oldDir.isDirectory()) {
+		// Use Android's app-specific external storage again. This is the old,
+		// reliable location and does not require MANAGE_EXTERNAL_STORAGE.
+		File externalRoot = context.getExternalFilesDir(null);
+		File userDir = createDirs(
+			externalRoot != null ? externalRoot : context.getFilesDir(),
+			"Minetest"
+		);
+
+		// Preserve data created by builds that used /storage/emulated/0/Glitch/files.
+		File sharedDir = new File(
+			android.os.Environment.getExternalStorageDirectory(),
+			"Glitch/files"
+		);
+		if (sharedDir.isDirectory() && !sharedDir.equals(userDir)) {
 			try {
-				copyMissingFiles(oldDir, userDir);
+				copyMissingFiles(sharedDir, userDir);
 			} catch (java.io.IOException e) {
-				Log.e("Utils", "Could not migrate existing game data", e);
+				Log.e("Utils", "Could not migrate data from the previous shared folder", e);
 			}
 		}
+
+		File noMedia = new File(userDir, ".nomedia");
+		try {
+			if (!noMedia.exists() && !noMedia.createNewFile())
+				Log.w("Utils", "Could not create " + noMedia.getAbsolutePath());
+		} catch (java.io.IOException e) {
+			Log.w("Utils", "Could not create .nomedia marker", e);
+		}
+
 		File oldConfig = new File(userDir, "minetest.conf");
 		File newConfig = new File(userDir, "glitch.conf");
 		if (oldConfig.isFile() && !newConfig.exists() && !oldConfig.renameTo(newConfig))
