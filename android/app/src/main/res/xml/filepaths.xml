@@ -1,3 +1,4 @@
 <paths>
-	<external-path path="Glitch/files/" name="glitch_files" />
+	<external-files-path path="Minetest/" name="glitch_files" />
+	<files-path path="Minetest/" name="glitch_internal_files" />
 </paths>
